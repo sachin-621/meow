@@ -2,70 +2,51 @@ import time
 import random
 from instagrapi import Client
 
-# ===== CONFIG =====
-USERNAME = "x__dark_sukoon__x"    # Your Instagram username
-PASSWORD = "SUKOON90"            # Your Instagram password
+# 🔐 LOGIN DETAILS
+USERNAME = "v3r0nica_01"
+PASSWORD = "Dracu420"
 
-# Paste your LONG group thread IDs here after running the script once
-GROUP_IDS = [
-    "340282366841710301281176139181424857492"
-]
+# 📩 TARGET GROUP/USER IDS
+TARGET_IDS = [115393296521081]  # put your group or user id here
 
-# Messages to send
+# 💬 MESSAGES LIST
 MESSAGES = [
-    "ujjawal akki ki mkb dost !",
-    "ujjawal ki mkc me khanjar "
+    "Hello 👋",
+    "How are you?",
+    "Stay active 🔥",
+    "This is auto message 🤖"
 ]
 
-# Delay between messages (in seconds)
-DELAYS = [600, 900, 1200]  # 10 min, 15 min, 20 min
+# ⏱️ DELAY SETTINGS (in seconds)
+MIN_DELAY = 60      # 1 min
+MAX_DELAY = 180     # 3 min
 
-SESSION_FILE = "session.json"
 
-# ===== LOGIN =====
-def login_instagram():
+def login():
     cl = Client()
-    try:
-        cl.load_settings(SESSION_FILE)
-        cl.login(USERNAME, PASSWORD)
-        cl.get_timeline_feed()
-        print("✅ Logged in using saved session.")
-    except Exception:
-        print("🔑 Logging in fresh...")
-        cl.login(USERNAME, PASSWORD)
-        cl.dump_settings(SESSION_FILE)
-        print("✅ Session saved.")
+    cl.login(USERNAME, PASSWORD)
+    print("✅ Logged in successfully")
     return cl
 
-# ===== MAIN LOOP =====
-def main():
-    cl = login_instagram()
 
-    # First, list all your groups so you can get the correct IDs
-    print("\n📌 Your available groups:")
-    threads = cl.direct_threads()
-    for t in threads:
-        if len(t.users) > 1:
-            usernames = [u.username for u in t.users]
-            print(f"Group ID: {t.id} -> Members: {usernames}")
-
-    if not GROUP_IDS:
-        print("\n❌ Please copy the correct Group IDs from above into GROUP_IDS list.")
-        return
-
-    sent = 0
+def send_messages(cl):
     while True:
-        for group_id in GROUP_IDS:
-            message = random.choice(MESSAGES)
-            delay = random.choice(DELAYS)
-            try:
-                cl.direct_send(message, thread_ids=[group_id])
-                sent += 1
-                print(f"📩 Sent to {group_id}: {message}")
-            except Exception as e:
-                print(f"⚠️ Error sending to {group_id}: {e}")
-            print(f"⏳ Waiting {delay} seconds...")
+        try:
+            msg = random.choice(MESSAGES)
+            for thread_id in TARGET_IDS:
+                cl.direct_send(msg, [thread_id])
+                print(f"📩 Sent: {msg}")
+
+            delay = random.randint(MIN_DELAY, MAX_DELAY)
+            print(f"⏳ Sleeping for {delay} seconds...\n")
             time.sleep(delay)
 
+        except Exception as e:
+            print("❌ Error:", e)
+            print("🔁 Retrying in 60 seconds...")
+            time.sleep(60)
+
+
 if __name__ == "__main__":
-    main()
+    client = login()
+    send_messages(client)
